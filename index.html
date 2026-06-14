@@ -2,39 +2,299 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>World Cup 2026 Sweepstake</title>
-
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#00d4ff">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>World Cup League</title>
 
 <style>
-:root{
-    --bg:#081221;
-    --card:#11233d;
-    --accent:#00d4ff;
-    --accent2:#ff4fd8;
-    --text:#fff;
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #0b0f2a, #111c44);
+    color: white;
 }
 
-body{
-    margin:0;
-    font-family:Segoe UI,Arial;
-    background:linear-gradient(135deg,#081221,#0f2d56);
-    color:white;
+header {
+    background: #5a0fc8;
+    padding: 15px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 1px;
 }
 
-header{
-    text-align:center;
-    padding:20px;
-    font-size:1.8rem;
-    font-weight:bold;
-    background:linear-gradient(90deg,var(--accent),var(--accent2));
+.container {
+    padding: 20px;
 }
 
-.container{max-width:1200px;margin:auto;padding:20px;}
+.card {
+    background: rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
 
-.card{
+select, input, button {
+    padding: 8px;
+    margin: 5px;
+    border-radius: 6px;
+    border: none;
+}
+
+button {
+    background: #7c3aed;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #9b5cff;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    text-align: left;
+}
+
+.badge {
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.eliminated {
+    background: red;
+}
+
+.active {
+    background: green;
+}
+
+.flag {
+    font-size: 18px;
+    margin-right: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<header>⚽ World Cup 26 League Tracker</header>
+
+<div class="container">
+
+<!-- MATCH ENTRY -->
+<div class="card">
+<h3>Enter Match Result</h3>
+
+<select id="teamA"></select>
+<input type="number" id="scoreA" placeholder="Score A" min="0">
+
+<span>VS</span>
+
+<select id="teamB"></select>
+<input type="number" id="scoreB" placeholder="Score B" min="0">
+
+<button onclick="addMatch()">Add Match</button>
+</div>
+
+<!-- TABLE -->
+<div class="card">
+<h3>League Table</h3>
+<table>
+<thead>
+<tr>
+<th>Player</th>
+<th>Team</th>
+<th>Pts</th>
+<th>Elim</th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+// ---- DATA ----
+const players = [
+{
+name:"Lauren",
+teams:[
+{country:"Belgium", flag:"🇧🇪"},
+{country:"Australia", flag:"🇦🇺"},
+{country:"Ecuador", flag:"🇪🇨"}
+],
+pts:0, elim:false
+},
+{
+name:"Tony",
+teams:[
+{country:"France", flag:"🇫🇷"},
+{country:"Haiti", flag:"🇭🇹"},
+{country:"Uzbekistan", flag:"🇺🇿"}
+],
+pts:0, elim:false
+},
+{
+name:"Brandon",
+teams:[
+{country:"Spain", flag:"🇪🇸"},
+{country:"Czech Republic", flag:"🇨🇿"},
+{country:"Panama", flag:"🇵🇦"}
+],
+pts:0, elim:false
+},
+{
+name:"Alan",
+teams:[
+{country:"Argentina", flag:"🇦🇷"},
+{country:"New Zealand", flag:"🇳🇿"},
+{country:"Ivory Coast", flag:"🇨🇮"}
+],
+pts:0, elim:false
+},
+{
+name:"Joanna",
+teams:[
+{country:"Brazil", flag:"🇧🇷"},
+{country:"Curacao", flag:"🇨🇼"},
+{country:"Norway", flag:"🇳🇴"}
+],
+pts:0, elim:false
+},
+{
+name:"Michael",
+teams:[
+{country:"Japan", flag:"🇯🇵"},
+{country:"Qatar", flag:"🇶🇦"},
+{country:"Sweden", flag:"🇸🇪"}
+],
+pts:0, elim:false
+},
+{
+name:"Emily",
+teams:[
+{country:"Senegal", flag:"🇸🇳"},
+{country:"Canada", flag:"🇨🇦"}
+],
+pts:0, elim:false
+},
+{
+name:"Brenda",
+teams:[
+{country:"Uruguay", flag:"🇺🇾"},
+{country:"Paraguay", flag:"🇵🇾"},
+{country:"Algeria", flag:"🇩🇿"}
+],
+pts:0, elim:false
+},
+{
+name:"Chris",
+teams:[
+{country:"England", flag:"🇬🇧"},
+{country:"Jordan", flag:"🇯🇴"}
+],
+pts:0, elim:false
+},
+{
+name:"Tracy V",
+teams:[
+{country:"Germany", flag:"🇩🇪"},
+{country:"Iraq", flag:"🇮🇶"}
+],
+pts:0, elim:false
+}
+];
+
+// ---- INIT DROPDOWN ----
+const teamA = document.getElementById("teamA");
+const teamB = document.getElementById("teamB");
+
+players.forEach((p,i)=>{
+p.teams.forEach(t=>{
+let opt1 = document.createElement("option");
+opt1.value = JSON.stringify({p:i,t:t.country});
+opt1.textContent = `${t.flag} ${t.country} (${p.name})`;
+teamA.appendChild(opt1);
+
+let opt2 = opt1.cloneNode(true);
+teamB.appendChild(opt2);
+});
+});
+
+// ---- MATCH LOGIC ----
+function addMatch(){
+let A = JSON.parse(teamA.value);
+let B = JSON.parse(teamB.value);
+
+let aScore = parseInt(document.getElementById("scoreA").value)||0;
+let bScore = parseInt(document.getElementById("scoreB").value)||0;
+
+if(A.p === B.p) return alert("Same player cannot play themselves");
+
+let pA = players[A.p];
+let pB = players[B.p];
+
+// result logic
+if(aScore > bScore){
+pA.pts += 3;
+if(bScore === 0) pA.pts += 1;
+}
+else if(bScore > aScore){
+pB.pts += 3;
+if(aScore === 0) pB.pts += 1;
+}
+else {
+pA.pts += 1;
+pB.pts += 1;
+}
+
+render();
+}
+
+// ---- RENDER TABLE ----
+function render(){
+let table = document.getElementById("table");
+table.innerHTML = "";
+
+players.sort((a,b)=>b.pts-a.pts);
+
+players.forEach((p,i)=>{
+let teamList = p.teams.map(t=>`${t.flag} ${t.country}`).join(", ");
+
+table.innerHTML += `
+<tr>
+<td>${p.name}</td>
+<td>${teamList}</td>
+<td><b>${p.pts}</b></td>
+<td>
+<input type="checkbox" onchange="toggleElim(${i})" ${p.elim?"checked":""}>
+<span class="badge ${p.elim?'eliminated':'active'}">
+${p.elim?"OUT":"LIVE"}
+</span>
+</td>
+</tr>
+`;
+});
+}
+
+function toggleElim(i){
+players[i].elim = !players[i].elim;
+render();
+}
+
+render();
+</script>
+
+</body>
+</html>.card{
     background:var(--card);
     padding:15px;
     margin:15px 0;
