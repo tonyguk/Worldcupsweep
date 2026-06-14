@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>World Cup 2026 Sweepstake</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00d4ff">
+
+<style>
+:root{
+    --bg:#081221;
+    --card:#11233d;
+    --accent:#00d4ff;
+    --accent2:#ff4fd8;
+    --text:#fff;
+}
+
+body{
+    margin:0;
+    font-family:Segoe UI,Arial;
+    background:linear-gradient(135deg,#081221,#0f2d56);
+    color:white;
+}
+
+header{
+    text-align:center;
+    padding:20px;
+    font-size:1.8rem;
+    font-weight:bold;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+}
+
+.container{max-width:1200px;margin:auto;padding:20px;}
+
+.card{
+    background:var(--card);
+    padding:15px;
+    margin:15px 0;
+    border-radius:12px;
+}
+
+input,select,button{
+    padding:10px;
+    margin:5px;
+    border-radius:8px;
+    border:none;
+}
+
+button{
+    background:var(--accent);
+    font-weight:bold;
+}
+
+table{width:100%;border-collapse:collapse;}
+th,td{padding:10px;border-bottom:1px solid #ffffff22;}
+</style>
+</head>
+
+<body>
+
+<header>🏆 World Cup 2026 Sweepstake</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Enter Match</h2>
+
+<select id="teamA"></select>
+<input type="number" id="scoreA" placeholder="0">
+
+<select id="teamB"></select>
+<input type="number" id="scoreB" placeholder="0">
+
+<button onclick="addMatch()">Add Result</button>
+</div>
+
+<div class="card">
+<h2>Leaderboard</h2>
+<table>
+<thead>
+<tr><th>Rank</th><th>Player</th><th>Points</th></tr>
+</thead>
+<tbody id="board"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+// ---------------- DATA ----------------
+const players = [
+{name:"Lauren",countries:["Belgium","Australia","Ecuador"],points:0},
+{name:"Tony",countries:["France","Haiti","Uzbekistan"],points:0},
+{name:"Brandon",countries:["Spain","Czech Republic","Panama"],points:0},
+{name:"Alan",countries:["Argentina","New Zealand","Ivory Coast"],points:0},
+{name:"Joanna",countries:["Brazil","Curaçao","Norway"],points:0},
+{name:"Michael",countries:["Japan","Qatar","Sweden"],points:0},
+{name:"Emily",countries:["Senegal","Canada"],points:0},
+{name:"Brenda",countries:["Uruguay","Paraguay","Algeria"],points:0},
+{name:"Chris",countries:["England","Jordan"],points:0},
+{name:"Tracy V",countries:["Germany","Iraq"],points:0},
+{name:"Chris V",countries:["Portugal","Bosnia and Herzegovina"],points:0},
+{name:"Danny Bryan",countries:["Morocco","Tunisia"],points:0},
+{name:"Bernie Bryan",countries:["United States","South Korea","Iran"],points:0},
+{name:"Nicole Teasdale",countries:["Switzerland","Egypt","Scotland"],points:0},
+{name:"Michelle Young",countries:["Netherlands","Saudi Arabia","Cape Verde"],points:0},
+{name:"Dr Hanna",countries:["Mexico","Ghana","South Africa"],points:0},
+{name:"Paul Teasdale",countries:["Colombia","Türkiye"],points:0},
+{name:"Steve Dodds",countries:["Croatia","DR Congo","Austria"],points:0}
+];
+
+const flags = {
+Belgium:"🇧🇪",Australia:"🇦🇺",Ecuador:"🇪🇨",France:"🇫🇷",Haiti:"🇭🇹",
+Uzbekistan:"🇺🇿",Spain:"🇪🇸",Czech Republic:"🇨🇿",Panama:"🇵🇦",
+Argentina:"🇦🇷",New Zealand:"🇳🇿",Ivory Coast:"🇨🇮",Brazil:"🇧🇷",
+"Curaçao":"🇨🇼",Norway:"🇳🇴",Japan:"🇯🇵",Qatar:"🇶🇦",Sweden:"🇸🇪",
+Senegal:"🇸🇳",Canada:"🇨🇦",Uruguay:"🇺🇾",Paraguay:"🇵🇾",Algeria:"🇩🇿",
+England:"🏴",Jordan:"🇯🇴",Germany:"🇩🇪",Iraq:"🇮🇶",Portugal:"🇵🇹",
+"Bosnia and Herzegovina":"🇧🇦",Morocco:"🇲🇦",Tunisia:"🇹🇳",
+"United States":"🇺🇸","South Korea":"🇰🇷",Iran:"🇮🇷",Switzerland:"🇨🇭",
+Egypt:"🇪🇬",Scotland:"🏴",Netherlands:"🇳🇱","Saudi Arabia":"🇸🇦",
+"Cape Verde":"🇨🇻",Mexico:"🇲🇽",Ghana:"🇬🇭","South Africa":"🇿🇦",
+Colombia:"🇨🇴","Türkiye":"🇹🇷",Croatia:"🇭🇷","DR Congo":"🇨🇩",Austria:"🇦🇹"
+};
+
+const allCountries=[...new Set(players.flatMap(p=>p.countries))];
+
+function init(){
+let a=document.getElementById("teamA");
+let b=document.getElementById("teamB");
+
+allCountries.forEach(c=>{
+let o1=document.createElement("option");
+o1.value=c;o1.textContent=(flags[c]||"")+" "+c;
+a.appendChild(o1);
+
+let o2=o1.cloneNode(true);
+b.appendChild(o2);
+});
+
+render();
+}
+
+function getOwner(c){
+return players.find(p=>p.countries.includes(c));
+}
+
+function addMatch(){
+let a=document.getElementById("teamA").value;
+let b=document.getElementById("teamB").value;
+let sa=+scoreA.value;
+let sb=+scoreB.value;
+
+if(a===b)return;
+
+if(sa>sb){
+getOwner(a).points+=3;
+if(sb===0)getOwner(a).points+=1;
+}
+else if(sb>sa){
+getOwner(b).points+=3;
+if(sa===0)getOwner(b).points+=1;
+}
+else{
+getOwner(a).points++;
+getOwner(b).points++;
+}
+
+render();
+}
+
+function render(){
+let sorted=[...players].sort((a,b)=>b.points-a.points);
+
+board.innerHTML=sorted.map((p,i)=>`
+<tr>
+<td>${i+1}</td>
+<td>${p.name}</td>
+<td>${p.points}</td>
+</tr>
+`).join("");
+}
+
+init();
+</script>
+
+<script>
+if("serviceWorker" in navigator){
+navigator.serviceWorker.register("service-worker.js");
+}
+</script>
+
+</body>
+</html>

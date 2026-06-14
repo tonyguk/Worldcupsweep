@@ -1,0 +1,15 @@
+{
+  "name": "World Cup 2026 Sweepstake",
+  "short_name": "WC26 League",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#081221",
+  "theme_color": "#00d4ff",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
